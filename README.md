@@ -9,4 +9,4 @@ Featured images for skydesigners.lk blog articles. Public so the CMS and WhatsAp
 
 ## Josh's character poses
 - `assets/character/<name>.png`: cut-out poses used by thumbnails (`"character": "<name>"`). Contact sheet: `previews/character-poses.jpg`.
-- New poses are made unattended by the "Make character poses" Action (`tools/make_poses.py`, Nano Banana via the Gemini API, needs the `GEMINI_API_KEY` repo secret) from `assets/character/poses.json` and from sheet Image Specs rows named `pose-<name>`. A pose is made once and never overwritten; a thumbnail that names a missing pose waits for it.
+- New poses are made unattended by the "Make character poses" Action (`tools/make_poses.py`, Nano Banana via the Gemini API and/or ChatGPT's GPT Image via the OpenAI API; needs the `GEMINI_API_KEY` or `OPENAI_API_KEY` repo secret) from `assets/character/poses.json` and from sheet Image Specs rows named `pose-<name>`. A pose is made once and never overwritten; a thumbnail that names a missing pose waits for it.

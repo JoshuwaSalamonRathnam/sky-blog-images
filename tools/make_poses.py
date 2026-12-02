@@ -11,8 +11,9 @@ slightly warmer, cut out with rembg isnet-general-use (alpha ramp 60-200), crop,
 assets/character/<name>.png (+ the raw render in assets/character/raw/<name>.jpg for review).
 It finally rebuilds previews/character-poses.jpg (a contact sheet of every pose).
 
-Needs the repo secret GEMINI_API_KEY. Optional GEMINI_IMAGE_MODEL (default: newest Gemini image model
-the key can use, preferring a "pro" one). The key is sent only in the request header, never printed.
+Needs one repo secret: GEMINI_API_KEY (Nano Banana) or OPENAI_API_KEY (ChatGPT's GPT Image model). If both are set,
+Gemini is used first and OpenAI is the fallback for any pose Gemini fails. Optional GEMINI_IMAGE_MODEL /
+OPENAI_IMAGE_MODEL (default: the newest image model the key can use). Keys go only in request headers, never printed.
 """
 import base64, csv, io, json, os, pathlib, re, sys, time, urllib.error, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -106,6 +107,52 @@ def generate(key, model, prompt, refs):
     return None
 
 
+def openai_model(key):
+    if os.environ.get("OPENAI_IMAGE_MODEL"):
+        return os.environ["OPENAI_IMAGE_MODEL"]
+    req = urllib.request.Request("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {key}"})
+    ids = [m["id"] for m in json.loads(urllib.request.urlopen(req, timeout=60).read()).get("data", [])
+           if m["id"].startswith("gpt-image") and not re.search(r"mini|\d{4}-\d{2}-\d{2}", m["id"])]
+    if not ids:
+        raise RuntimeError("no OpenAI image model available for this key")
+    return sorted(ids, key=lambda n: [int(x) for x in re.findall(r"\d+", n)])[-1]
+
+
+def openai_generate(key, model, prompt):
+    import uuid
+    from PIL import Image
+    bnd = uuid.uuid4().hex
+    body = io.BytesIO()
+    def field(name, val):
+        body.write(f'--{bnd}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{val}\r\n'.encode())
+    for k, v in (("model", model), ("prompt", prompt), ("size", "1024x1536"), ("quality", "high"), ("n", "1")):
+        field(k, v)
+    for n in REFS:
+        im = Image.open(CHAR / f"{n}.png").convert("RGBA")
+        bg = Image.new("RGB", im.size, (22, 32, 72)); bg.paste(im, (0, 0), im)
+        b = io.BytesIO(); bg.save(b, "PNG")
+        body.write(f'--{bnd}\r\nContent-Disposition: form-data; name="image[]"; filename="{n}.png"\r\nContent-Type: image/png\r\n\r\n'.encode())
+        body.write(b.getvalue()); body.write(b"\r\n")
+    body.write(f"--{bnd}--\r\n".encode())
+    req = urllib.request.Request("https://api.openai.com/v1/images/edits", data=body.getvalue(),
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": f"multipart/form-data; boundary={bnd}"})
+    for attempt in range(3):
+        try:
+            res = json.loads(urllib.request.urlopen(req, timeout=300).read())
+            d = (res.get("data") or [{}])[0]
+            if d.get("b64_json"):
+                return base64.b64decode(d["b64_json"])
+            if d.get("url"):
+                return urllib.request.urlopen(d["url"], timeout=120).read()
+            print("no image returned:", json.dumps(res)[:300])
+        except urllib.error.HTTPError as e:
+            print("OpenAI error", e.code, e.read().decode()[:300])
+            if e.code not in (429, 500, 503):
+                return None
+        time.sleep(20 * (attempt + 1))
+    return None
+
+
 def finish(raw_bytes, name):
     from PIL import Image, ImageEnhance, ImageFilter
     from rembg import new_session, remove
@@ -155,15 +202,25 @@ def main():
     if not todo:
         print("no new poses"); return
     key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
-        print("GEMINI_API_KEY secret not set; waiting poses:", ", ".join(todo)); return
-    model = pick_model(key)
-    print("model", model, "| poses to make:", len(todo))
-    refs = ref_parts()
+    okey = os.environ.get("OPENAI_API_KEY", "")
+    if not key and not okey:
+        print("no GEMINI_API_KEY or OPENAI_API_KEY secret; waiting poses:", ", ".join(todo)); return
+    model = refs = omodel = None
+    if key:
+        model = pick_model(key); refs = ref_parts(); print("gemini model", model)
+    if okey:
+        try:
+            omodel = openai_model(okey); print("openai model", omodel)
+        except Exception as e:
+            print("openai not usable:", e)
+    print("poses to make:", len(todo))
     limit = int(os.environ.get("POSE_LIMIT", "25"))
     made = 0
     for name, p in list(todo.items())[:limit]:
-        raw = generate(key, model, PROMPT.format(expression=p["expression"], gesture=p.get("gesture", "relaxed hands")), refs)
+        prompt = PROMPT.format(expression=p["expression"], gesture=p.get("gesture", "relaxed hands"))
+        raw = generate(key, model, prompt, refs) if model else None
+        if not raw and omodel:
+            raw = openai_generate(okey, omodel, prompt)
         if raw:
             finish(raw, name); made += 1; print("made", name)
         else:
