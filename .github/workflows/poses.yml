@@ -2,7 +2,7 @@ name: Make character poses
 on:
   push:
     branches: [main]
-    paths: ["assets/character/poses.json", "tools/make_poses.py"]
+    paths: ["assets/character/poses.json", "assets/character/incoming/**", "tools/make_poses.py"]
   schedule:
     - cron: "5-55/10 1-12 * * 1-5"
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import sys; sys.path.insert(0, "tools")
           import make_poses
-          print("todo=" + ("yes" if make_poses.wanted() and (__import__("os").environ.get("GEMINI_API_KEY") or __import__("os").environ.get("OPENAI_API_KEY")) else "no"))
+          print("todo=" + ("yes" if make_poses.incoming() or make_poses.wanted() and (__import__("os").environ.get("GEMINI_API_KEY") or __import__("os").environ.get("OPENAI_API_KEY")) else "no"))
           PY
       - if: steps.check.outputs.todo == 'yes'
         run: pip install -q "rembg[cpu]" && python tools/make_poses.py

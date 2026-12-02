@@ -197,7 +197,21 @@ def contact_sheet():
     sheet.save(ROOT / "previews" / "character-poses.jpg", quality=85)
 
 
+def incoming():
+    """Raw pose images dropped in assets/character/incoming/<name>.png|jpg (e.g. made in ChatGPT by hand)."""
+    d = CHAR / "incoming"
+    return {f.stem: f for f in sorted(d.glob("*")) if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+            and NAME.match(f.stem) and not (CHAR / f"{f.stem}.png").exists()} if d.exists() else {}
+
+
 def main():
+    inc = incoming()
+    for name, f in inc.items():
+        finish(f.read_bytes(), name); print("processed incoming", name)
+    for f in inc.values():
+        f.unlink()
+    if inc:
+        contact_sheet()
     todo = wanted()
     if not todo:
         print("no new poses"); return
