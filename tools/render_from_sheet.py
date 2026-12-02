@@ -13,8 +13,8 @@ async def main():
     data = urllib.request.urlopen(url, timeout=30).read().decode("utf-8")
     rows = list(csv.reader(io.StringIO(data)))[1:]
     for r in rows:
-        if len(r) < 2 or not r[0].strip():
-            continue
+        if len(r) < 2 or not r[0].strip() or r[0].strip().startswith("pose-"):
+            continue   # pose-<name> rows are made by tools/make_poses.py
         m = re.match(r"(\d{4})-(\d{2})-([a-z0-9-]+-[vt]\d+)$", r[0].strip())
         if not m:
             print("bad name", r[0]); continue
@@ -25,6 +25,9 @@ async def main():
         try:
             spec = json.loads(r[1])
             if thumb or spec.get("type") == "thumb":
+                c = spec.get("character", "none")
+                if c and c != "none" and not (ROOT / "assets" / "character" / f"{c}.png").exists():
+                    print("waiting for pose", c, "for", r[0]); continue
                 out.parent.mkdir(parents=True, exist_ok=True)
                 await build_thumb.render(build_thumb.build(spec), str(out))
                 print("rendered thumb", out); continue

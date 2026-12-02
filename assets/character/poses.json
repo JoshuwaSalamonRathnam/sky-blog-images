@@ -1,0 +1,22 @@
+{
+  "thinking-chin": {"expression": "thoughtful, eyes looking slightly up and to the side, lips pressed together", "gesture": "one hand resting on his chin"},
+  "questioning-shrug": {"expression": "puzzled, one eyebrow raised, questioning look straight at the camera", "gesture": "both palms open and raised in a shrug"},
+  "happy-thumbsup": {"expression": "big genuine happy smile showing teeth", "gesture": "one thumb up close to his chest"},
+  "worried-cheek": {"expression": "worried and uneasy, eyebrows pulled together, biting his lower lip", "gesture": "one hand pressed against his cheek"},
+  "facepalm": {"expression": "frustrated, eyes closed", "gesture": "one palm covering half of his forehead in a facepalm"},
+  "explaining-hands": {"expression": "calm and confident, slight friendly smile, mid-sentence", "gesture": "both open hands in front of his chest as if explaining"},
+  "idea-finger-up": {"expression": "excited, eyes wide, bright smile as if he just had an idea", "gesture": "index finger pointing straight up beside his face"},
+  "pointing-left-shocked": {"expression": "shocked, mouth open, eyes wide", "gesture": "arm across his body, index finger pointing to the left side of the picture"},
+  "pointing-right-smile": {"expression": "confident smile", "gesture": "index finger pointing to the right side of the picture"},
+  "stop-hand": {"expression": "serious and firm, no smile", "gesture": "one palm held up toward the camera in a stop gesture"},
+  "counting-three": {"expression": "friendly and clear, slight smile", "gesture": "one hand held up showing three fingers"},
+  "laptop-shocked": {"expression": "shocked, jaw dropped, staring at the screen", "gesture": "holding an open silver laptop at chest height, screen facing him, back of the laptop to the camera"},
+  "phone-showing": {"expression": "happy proud smile at the camera", "gesture": "holding a smartphone toward the camera, screen dark and blank"},
+  "arms-crossed": {"expression": "confident slight smirk", "gesture": "arms crossed over his chest"},
+  "cash-sceptical": {"expression": "sceptical, one eyebrow raised", "gesture": "holding a small fan of generic paper banknotes with no readable text"},
+  "clipboard-tick": {"expression": "focused, slight smile", "gesture": "holding a clipboard and a pen, about to tick a box"},
+  "whisper-secret": {"expression": "playful, eyes looking at the camera", "gesture": "one hand beside his mouth as if telling a secret"},
+  "celebrate-fist": {"expression": "delighted, laughing", "gesture": "one fist pumped up in celebration"},
+  "mind-blown": {"expression": "amazed, mouth open in disbelief", "gesture": "both hands open beside his head like his mind is blown"},
+  "confused-scratch": {"expression": "confused, squinting slightly", "gesture": "one hand scratching the back of his head"}
+}

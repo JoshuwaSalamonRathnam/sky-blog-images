@@ -4,7 +4,7 @@ Spec (JSON, one per option):
 {
   "type": "thumb",
   "layout": "split" | "point" | "versus",
-  "character": "sceptical-phone" | "pointing" | "surprised-phone" | "none",   # file in assets/character/
+  "character": "<pose name>" | "none",   # any file in assets/character/ (see poses.json, previews/character-poses.jpg)
   "tag": "WhatsApp ads",                    # optional small label (split, point)
   "tag_icon": "whatsapp" | "none",          # optional
   "headline": ["Chats"],                    # 1-3 white lines (split, point); versus: one line
