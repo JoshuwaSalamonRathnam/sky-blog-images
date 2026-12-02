@@ -214,7 +214,7 @@ def main():
         except Exception as e:
             print("openai not usable:", e)
     print("poses to make:", len(todo))
-    limit = int(os.environ.get("POSE_LIMIT", "25"))
+    limit = int(os.environ.get("POSE_LIMIT", "60"))
     made = 0
     for name, p in list(todo.items())[:limit]:
         prompt = PROMPT.format(expression=p["expression"], gesture=p.get("gesture", "relaxed hands"))
