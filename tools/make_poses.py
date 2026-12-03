@@ -198,10 +198,11 @@ def contact_sheet():
 
 
 def incoming():
-    """Raw pose images dropped in assets/character/incoming/<name>.png|jpg (e.g. made in ChatGPT by hand)."""
+    """Raw pose images dropped in assets/character/incoming/<name>.png|jpg (e.g. made in ChatGPT by hand).
+    An upload with the name of an existing pose replaces it (a deliberate redo, e.g. the wider versions)."""
     d = CHAR / "incoming"
     return {f.stem: f for f in sorted(d.glob("*")) if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
-            and NAME.match(f.stem) and not (CHAR / f"{f.stem}.png").exists()} if d.exists() else {}
+            and NAME.match(f.stem)} if d.exists() else {}
 
 
 def main():

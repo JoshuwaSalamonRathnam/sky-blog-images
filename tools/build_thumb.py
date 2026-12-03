@@ -52,9 +52,42 @@ def _bubbles(s, spots, sharp_index):
     front = "".join(h for front, h in out if front)
     return back, front
 
+_CUT = {}
+def _side_cut(c):
+    """Fraction of the pose's height above the first row where the body touches the left or right edge (1.0 = never)."""
+    if c not in _CUT:
+        try:
+            from PIL import Image
+            a = Image.open(ROOT / "assets" / "character" / f"{c}.png").getchannel("A")
+            w, h = a.size
+            y = next((y for y in range(0, h, 2) if a.getpixel((2, y)) > 128 or a.getpixel((w - 3, y)) > 128), h)
+            _CUT[c] = y / h
+        except Exception:
+            _CUT[c] = 1.0
+    return _CUT[c]
+
+def _fit(c, style):
+    """Poses cut by the photo's side edges are scaled up and pushed down so the cut sits below the thumbnail, never visible."""
+    import re
+    f = _side_cut(c)
+    m = re.search(r"height:(\d+)px", style)
+    if f >= 0.97 or not m:
+        return style
+    fade = f < MIN_CUT
+    f = max(f, MIN_CUT)
+    h = int(m[1]); h2 = round(h / f)
+    style = style.replace(m[0], f"height:{h2}px;bottom:-{h2 - h}px")
+    if fade:
+        mask = "linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%)"
+        style += f";-webkit-mask-image:{mask};mask-image:{mask}"
+    return style
+
+MIN_CUT = 0.66   # never enlarge more than 1.5x; any cut left is faded out (mask below)
+
 def _person(s, style):
     c = s.get("character", "none")
     if c and c != "none":
+        style = _fit(c, style)
         return f'<img class="person" src="{A}/character/{e(c)}.png" style="{style}">'
     h = s.get("hero") or {}
     bars = "".join(f'<i style="height:{v}%"></i>' for v in (35, 55, 45, 70, 90))
@@ -156,6 +189,8 @@ body{width:1200px;height:675px;overflow:hidden;font-family:'Poppins'}
 
 def _char(s, style):
     c = s.get("character", "none")
+    if c and c != "none":
+        style = _fit(c, style)
     return f'<img src="{A}/character/{e(c)}.png" style="position:absolute;bottom:0;{style}">' if c and c != "none" else ""
 
 def build_clean(s):
