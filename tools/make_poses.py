@@ -26,7 +26,7 @@ PROMPT = ("Realistic high-resolution photo of this exact same man as in the refe
           "moustache and short beard, same skin tone), chest-up, {expression}, {gesture}, plain black t-shirt, clean dark navy "
           "studio background, bright soft key light from the front-left, warm healthy glowing skin tone, cool blue rim light, "
           "natural skin texture, sharp focus, 85mm lens. Head and both shoulders fully in frame with space above the hair; "
-          "hands and any prop fully inside the frame. No text, no logos, no watermark. One person only.")
+          "both shoulders, both arms, hands and any prop fully inside the frame with empty background beyond them on both sides. No text, no logos, no watermark. One person only.")
 
 
 def wanted():
@@ -89,7 +89,7 @@ def ref_parts():
 
 def generate(key, model, prompt, refs):
     body = {"contents": [{"parts": [{"text": prompt}] + refs}],
-            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "4:5"}}}
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "3:2"}}}
     for attempt in range(3):
         try:
             res = call(f"models/{model}:generateContent", body, key)
@@ -125,7 +125,7 @@ def openai_generate(key, model, prompt):
     body = io.BytesIO()
     def field(name, val):
         body.write(f'--{bnd}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{val}\r\n'.encode())
-    for k, v in (("model", model), ("prompt", prompt), ("size", "1024x1536"), ("quality", "high"), ("n", "1")):
+    for k, v in (("model", model), ("prompt", prompt), ("size", "1536x1024"), ("quality", "high"), ("n", "1")):
         field(k, v)
     for n in REFS:
         im = Image.open(CHAR / f"{n}.png").convert("RGBA")
