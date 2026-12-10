@@ -1,0 +1,47 @@
+name: Make character poses
+on:
+  push:
+    branches: [main]
+    paths: ["assets/character/poses.json", "assets/character/incoming/**", "tools/make_poses.py"]
+  schedule:
+    - cron: "5-55/10 1-12 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: poses
+  cancel-in-progress: false
+jobs:
+  poses:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Anything to make?
+        id: check
+        run: |
+          pip install -q pillow
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import sys; sys.path.insert(0, "tools")
+          import make_poses
+          print("todo=" + ("yes" if make_poses.incoming() or make_poses.wanted() and (__import__("os").environ.get("GEMINI_API_KEY") or __import__("os").environ.get("OPENAI_API_KEY")) else "no"))
+          PY
+      - if: steps.check.outputs.todo == 'yes'
+        run: pip install -q "rembg[cpu]" && python tools/make_poses.py
+      - name: Commit poses
+        if: steps.check.outputs.todo == 'yes'
+        run: |
+          git config user.name "sky-image-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A assets/character previews
+          git diff --cached --quiet && exit 0
+          git commit -m "Make character poses"
+          git pull --rebase origin main
+          git push origin main
