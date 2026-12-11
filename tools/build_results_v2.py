@@ -8,6 +8,9 @@ Josh's feedback on v1 (11 Dec): some text and lines touched each other. v2 rules
 Usage: python3 tools/build_results_v2.py spec.json out_prefix [layouts]
 Writes <out_prefix>-v1.jpg ... -v6.jpg (1200x675 at 2x). Same spec keys as build_results.py.
 v1 Scoreboard  v2 Ledger + Josh  v3 Funnel + Josh  v4 Split panel + Josh  v5 Spend -> Revenue  v6 Headline card + Josh
+
+Josh, 11 Dec 2026: v1, v2, v4, v5, v6 are the approved structures; v3 (funnel) is dropped.
+Send only 3 options per article, picked from the approved five. Default render = v1,v2,v6.
 """
 import sys, json, html, pathlib, asyncio, os
 from playwright.async_api import async_playwright
@@ -224,6 +227,6 @@ async def render(spec, prefix, names):
 
 
 if __name__ == "__main__":
-    names = sys.argv[3].split(",") if len(sys.argv) > 3 else list(LAYOUTS)
+    names = sys.argv[3].split(",") if len(sys.argv) > 3 else ["v1", "v2", "v6"]
     asyncio.run(render(json.load(open(sys.argv[1])), sys.argv[2], names))
     print("ok", sys.argv[2])
