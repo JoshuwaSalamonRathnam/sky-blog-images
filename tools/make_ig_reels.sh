@@ -8,7 +8,7 @@ for src in "$@"; do
   case "$src" in masters/*.mp4) ;; *) echo "skip (not a master): $src"; continue ;; esac
   [ -f "$src" ] || { echo "skip (deleted): $src"; continue; }
   out="ig/${src#masters/}"
-  [ -f "$out" ] && { echo "exists: $out"; continue; }
+  { [ -f "$out" ] || git cat-file -e "HEAD:$out" 2>/dev/null; } && { echo "exists: $out"; continue; }
   IFS=x read -r w h < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$src")
   [ $((w * 16)) -eq $((h * 9)) ] || { echo "skip (not 9:16, ${w}x${h}): $src"; continue; }
   mkdir -p "$(dirname "$out")"
