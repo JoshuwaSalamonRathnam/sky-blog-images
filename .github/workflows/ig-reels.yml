@@ -1,0 +1,41 @@
+name: Make Instagram copies
+on:
+  push:
+    branches: [main]
+    paths: ["masters/**.mp4"]
+  workflow_dispatch:
+    inputs:
+      masters:
+        description: "Masters to convert, separated by spaces (masters/YYYY/MM/name.mp4)"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: ig-reels
+  cancel-in-progress: false
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Convert new masters
+        env:
+          MASTERS: ${{ inputs.masters }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # On a push: only the masters that this push added or changed.
+          if [ -z "$MASTERS" ]; then
+            git fetch -q --depth=1 origin "$BEFORE"
+            MASTERS=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'masters/*.mp4')
+          fi
+          tools/make_ig_reels.sh $MASTERS
+      - name: Commit copies
+        run: |
+          git config user.name "sky-image-bot"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p ig && git add -A ig
+          git diff --cached --quiet && exit 0
+          git commit -m "Make Instagram copies"
+          git pull --rebase origin main
+          git push origin main
